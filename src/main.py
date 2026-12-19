@@ -4,8 +4,6 @@ import operacoes
 import funcoes_basicas
 
 """ Menuzinho inicial """
-dicionario_entrada = {}
-dicionario_saida = {}
 while True:
   funcoes_basicas.limpar_tela()
   escolha = input("1 - Registrar uma entrada (Receita) \n2 - Registrar uma saida (Despesa)\n3 - Mostrar resumo \nSelecione sua escolha: ")
@@ -23,6 +21,23 @@ while True:
       resumo = input("Classifique sua saida \nExemplo: Transporte \nClassificação: ").lower().strip()
       armazenamento.salvar_dados(valor_despesa, data, resumo, status_despesas=True)
     case "3":
-      armazenamento.mostrar_tabela()
+      """ Mostra resumo """
+      while True:
+        escolha_mostrar_resumo = input("1 - Receita \n2 - Despesas \n3 - Mostrar Tudo \n4 - Mostrar lucro \nEscolha: ")
+        if escolha_mostrar_resumo == "1":
+          armazenamento.mostrar_tabela(status_despesas=False)
+        elif escolha_mostrar_resumo == "2":
+          armazenamento.mostrar_tabela(status_despesas=True)
+        elif escolha_mostrar_resumo == "3":
+          armazenamento.mostrar_tabela()
+          break
+        elif escolha_mostrar_resumo == "4":
+          dict_lista = operacoes.calcular_resumo()
+          print(dict_lista)
+          funcoes_basicas.continuar_menu(status_falha=False)
+        else:
+          funcoes_basicas.continuar_menu(status_falha=True, mensagem= "Escolha uma opção valida")
+          continue
+        break
     case _:
-      funcoes_basicas.continuar_menu(status_falha= False, mensagem= "Digite uma opção valida")
+      funcoes_basicas.continuar_menu(status_falha= True, mensagem= "Digite uma opção valida")

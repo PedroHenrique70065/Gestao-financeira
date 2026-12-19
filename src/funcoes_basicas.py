@@ -39,3 +39,5 @@ def continuar_menu(*, status_falha: bool = False, mensagem: str | None = None):
   if mensagem is None:
     mensagem = "Algo deu errado." if status_falha else "Tudo deu certo."
   input(f"{mensagem}\nPressione [ENTER] para continuar: ")
+def separa_linha():
+  print("-" * 45)
