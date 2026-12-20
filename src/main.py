@@ -10,7 +10,7 @@ inicializar_banco.inicializacao()
 while True:
     funcoes_basicas.limpar_tela()
     escolha = input(
-        "1 - Registrar uma entrada (Receita) \n2 - Registrar uma saida (Despesa)\n3 - Mostrar resumo \n0 - Voltar ao menu \nSelecione sua escolha: "
+        "1 - Registrar uma entrada (Receita) \n2 - Registrar uma saida (Despesa)\n3 - Mostrar resumo \n0 - Fechar Programa \nSelecione sua escolha: "
     )
     match escolha:
         case "1":
@@ -81,6 +81,12 @@ while True:
                         status_falha=True, mensagem="Escolha uma opção valida"
                     )
                     continue
+        case "0":
+            funcoes_basicas.continuar_menu(
+                status_falha=False,
+                mensagem="Fechando o programa, Obrigado pela preferencia",
+            )
+            break
         case _:
             funcoes_basicas.continuar_menu(
                 status_falha=True, mensagem="Digite uma opção valida"
