@@ -26,9 +26,16 @@ while True:
                 .lower()
                 .strip()
             )
-            armazenamento.salvar_dados(
+            ok, resultado = armazenamento.salvar_dados(
                 valor_entrada, data, resumo, status_despesas=False
             )
+            if not ok:
+                funcoes_basicas.continuar_menu(
+                    status_falha=True,
+                    mensagem=f"Ocorreu um erro ao salvar: {resultado}",
+                )
+            else:
+                funcoes_basicas.continuar_menu(status_falha=False)
         case "2":
             """Salvar os dados de despesas"""
             valor_despesa = funcoes_basicas.ler_numero_float(
@@ -40,9 +47,16 @@ while True:
                 .lower()
                 .strip()
             )
-            armazenamento.salvar_dados(
+            ok, resultado = armazenamento.salvar_dados(
                 valor_despesa, data, resumo, status_despesas=True
             )
+            if not ok:
+                funcoes_basicas.continuar_menu(
+                    status_falha=True,
+                    mensagem=f"Ocorreu um erro ao salvar: {resultado}",
+                )
+            else:
+                funcoes_basicas.continuar_menu(status_falha=False)
         case "3":
             """Mostra resumo"""
             while True:
@@ -50,25 +64,67 @@ while True:
                     "1 - Receita \n2 - Despesas \n3 - Mostrar Tudo \n4 - Mostrar lucro \n0 - Voltar ao menu \nEscolha: "
                 )
                 if escolha_mostrar_resumo == "1":
-                    armazenamento.mostrar_tabela(status_despesas=False)
+                    ok, resultado = armazenamento.pegar_dados_tabela(
+                        status_despesas=False
+                    )
+                    if not ok:
+                        funcoes_basicas.continuar_menu(
+                            status_falha=True,
+                            mensagem=f"Ocorreu um erro: {resultado}",
+                        )
+                        continue
+                    funcoes_basicas.imprimir_secao(
+                        titulo="Tabela de Receitas", linhas=resultado
+                    )
+                    funcoes_basicas.continuar_menu(status_falha=False)
                 elif escolha_mostrar_resumo == "2":
-                    armazenamento.mostrar_tabela(status_despesas=True)
+                    ok, resultado = armazenamento.pegar_dados_tabela(
+                        status_despesas=True
+                    )
+                    if not ok:
+                        funcoes_basicas.continuar_menu(
+                            status_falha=True,
+                            mensagem=f"Ocorreu um erro: {resultado}",
+                        )
+                        continue
+                    funcoes_basicas.imprimir_secao(
+                        titulo="Tabela de Despesas", linhas=resultado
+                    )
+                    funcoes_basicas.continuar_menu(status_falha=False)
                 elif escolha_mostrar_resumo == "3":
-                    armazenamento.mostrar_tabela()
+                    ok, resultado = armazenamento.pegar_dados_tabela()
+                    if not ok:
+                        funcoes_basicas.continuar_menu(
+                            status_falha=True,
+                            mensagem=f"Ocorreu um erro: {resultado}",
+                        )
+                        continue
+                    funcoes_basicas.imprimir_secao(
+                        "Tabela de Receitas", linhas=resultado[1]
+                    )
+                    funcoes_basicas.imprimir_secao(
+                        "Tabela de Despesas", linhas=resultado[0]
+                    )
+                    funcoes_basicas.continuar_menu(status_falha=False)
                 elif escolha_mostrar_resumo == "4":
                     mensagem = ""
                     lucro_negativo = ""
-                    dict_lista = operacoes.calcular_resumo()
-                    if dict_lista["Lucro"] < 0:
+                    ok, resultado = operacoes.calcular_resumo()
+                    if not ok:
+                        funcoes_basicas.continuar_menu(
+                            status_falha=True, mensagem=f"Ocorreu um erro: {resultado}"
+                        )
+                        continue
+                    if resultado[2] < 0:
                         lucro_negativo = "Saldo negativo em:"
                         mensagem = "Seu saldo está no negativo, tome cuidado!"
                     else:
                         lucro_negativo = "Lucro:"
                         mensagem = "Seu saldo esta positivo continue assim!"
                     print("\n ---Resumo Financeiro ---")
-                    print(f"Total de receitas: R$ {dict_lista['Receitas']:.2f}")
-                    print(f"Total de despesas: R$ {dict_lista['Despesas']:.2f}")
-                    print(f"{lucro_negativo} R$ {dict_lista['Lucro']:.2f} | {mensagem}")
+                    print(f"Total de receitas: R$ {resultado[0]:.2f}")
+                    print(f"Total de despesas: R$ {resultado[1]:.2f}")
+                    print(f"{lucro_negativo} R$ {resultado[2]:.2f} | {mensagem}")
                     funcoes_basicas.separa_linha()
                     funcoes_basicas.continuar_menu(status_falha=False)
                 elif escolha_mostrar_resumo == "0":

@@ -2,7 +2,7 @@ from datetime import datetime, date
 import os
 
 
-def _imprimir_secao(titulo: str, linhas: list[tuple]):
+def imprimir_secao(titulo: str, linhas: list[tuple]):
     print(f"\n--- {titulo} ---")
     if not linhas:
         print("Nenhum dado foi salvo até o momento.")

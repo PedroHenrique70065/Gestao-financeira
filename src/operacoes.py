@@ -1,12 +1,12 @@
 import armazenamento
 
 
-def calcular_resumo() -> dict[str, float]:
-    total_receitas = armazenamento.somar_receita()
-    total_despesas = armazenamento.somar_despesas()
-    lucro = total_receitas - total_despesas
-    return {
-        "Receitas": total_receitas,
-        "Despesas": total_despesas,
-        "Lucro": lucro,
-    }
+def calcular_resumo():
+    ok_receita, resultado_receita = armazenamento.somar_receita()
+    ok_despesas, resultado_despesas = armazenamento.somar_despesas()
+    if not ok_despesas:
+        return False, resultado_despesas
+    elif not ok_receita:
+        return False, resultado_receita
+    lucro = resultado_receita - resultado_despesas
+    return True, (resultado_receita, resultado_despesas, lucro)
