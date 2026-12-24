@@ -1,5 +1,6 @@
-from datetime import datetime, date
+from datetime import date
 import os
+import math
 
 
 def imprimir_secao(titulo: str, linhas: list[tuple]):
@@ -7,11 +8,21 @@ def imprimir_secao(titulo: str, linhas: list[tuple]):
     if not linhas:
         print("Nenhum dado foi salvo até o momento.")
         return
-    print(f"{'Valor':<12} | {'Data':<12} | {'Resumo'}")
+    print(f"{'Id':<6} | {'Valor':<12} | {'Data':<12} | {'Resumo'}")
     separa_linha()
-    for valor, data, resumo in linhas:
-        print(f"R$ {valor:<9.2f} | {data:<12} | {resumo}")
+    for id, valor, data, resumo in linhas:
+        print(f"{id:<6} | R$ {valor:<9.2f} | {data:<12} | {resumo}")
         separa_linha()
+
+
+def mostra_item(titulo: str, linhas):
+    print(f"\n--- {titulo} ---")
+    if not linhas:
+        print("Nenhum dado foi encontrado nesse id")
+        return
+    print(f"{'Id':<6} | {'Valor':<12} | {'Data':<12} | {'Resumo'}")
+    separa_linha()
+    print(f"{linhas[0]:<6} | R$ {linhas[1]:<9.2f} | {linhas[2]:<12} | {linhas[3]}")
 
 
 def limpar_tela():
@@ -26,7 +37,7 @@ def ler_numero_float(mensagem: str, *, permitir_negativo: bool = False) -> float
         except ValueError:
             print("Digite um valor valido")
             continue
-        if numero != numero:
+        if math.isnan(numero):
             print("Digite um valor valido")
             continue
         if not permitir_negativo and numero < 0:
@@ -43,9 +54,6 @@ def ler_numero_int(mensagem: str, *, permitir_negativo: bool = False) -> int:
         except ValueError:
             print("Digite um valor valido")
             continue
-        if numero != numero:
-            print("Digite um valor valido")
-            continue
         if not permitir_negativo and numero < 0:
             print("Digite um numero maior ou igual a zero")
             continue
@@ -59,7 +67,7 @@ def pegar_data():
 
 def continuar_menu(*, status_falha: bool = False, mensagem: str | None = None):
     if mensagem is None:
-        mensagem = "Algo deu errado." if status_falha else "Tudo deu certo."
+        mensagem = "\nAlgo deu errado." if status_falha else "\nTudo deu certo."
     input(f"{mensagem}\nPressione [ENTER] para continuar: ")
 
 

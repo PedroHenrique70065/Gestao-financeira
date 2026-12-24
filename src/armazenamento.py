@@ -37,9 +37,9 @@ def pegar_dados_tabela(*, status_despesas: bool | None = None):
     conexao = sqlite3.connect(CAMINHO_BANCO)
     cursor = conexao.cursor()
     try:
-        cursor.execute("SELECT valor_despesa, data, resumo FROM despesas")
+        cursor.execute("SELECT id, valor_despesa, data, resumo FROM despesas")
         resumo_despesas = cursor.fetchall()
-        cursor.execute("SELECT valor_receita, data, resumo FROM receitas")
+        cursor.execute("SELECT id, valor_receita, data, resumo FROM receitas")
         resumo_receita = cursor.fetchall()
         if status_despesas is None:
             return True, (resumo_despesas, resumo_receita)
@@ -75,6 +75,105 @@ def somar_despesas():
         cursor.execute("SELECT COALESCE(SUM(valor_despesa), 0) FROM despesas")
         total = cursor.fetchone()[0]
         return True, float(total)
+    except sqlite3.Error as erro:
+        return False, erro
+    finally:
+        conexao.close()
+
+
+def apagar_dados_tabela(
+    id_item: int | None = None, *, status_despesas: bool | None = None
+):
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+    try:
+        if id_item == 0:
+            return False, "O ID não pode ser zero"
+        if status_despesas is None:
+            cursor.execute("DELETE FROM receitas")
+            cursor.execute("DELETE FROM despesas")
+            conexao.commit()
+        elif not status_despesas:
+            if id_item is None:
+                cursor.execute("DELETE FROM receitas")
+                conexao.commit()
+            else:
+                cursor.execute("DELETE FROM receitas WHERE id = ?", (id_item,))
+                conexao.commit()
+                if cursor.rowcount == 0:
+                    return False, f"Nenhuma receita encontrada com o ID {id_item}"
+        else:
+            if id_item is None:
+                cursor.execute("DELETE FROM despesas")
+                conexao.commit()
+            else:
+                cursor.execute("DELETE FROM despesas WHERE id = ?", (id_item,))
+                conexao.commit()
+                if cursor.rowcount == 0:
+                    return False, f"Nenhuma despesa encontrada com o ID {id_item}"
+        return True, None
+    except sqlite3.Error as erro:
+        conexao.rollback()
+        return False, erro
+    finally:
+        conexao.close()
+
+
+def atualizar_item(
+    id: int, valor: float, resumo: str, *, status_despesas: bool = False
+):
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+    try:
+        if not status_despesas:
+            cursor.execute(
+                "UPDATE receitas SET valor_receita = ?, resumo = ? WHERE id = ?",
+                (valor, resumo, id),
+            )
+            conexao.commit()
+            if cursor.rowcount == 0:
+                return False, f"Nenhuma receita encontrada com o ID {id}"
+            return True, None
+        else:
+            cursor.execute(
+                "UPDATE despesas SET valor_despesa = ?, resumo = ? WHERE id = ?",
+                (valor, resumo, id),
+            )
+            conexao.commit()
+            if cursor.rowcount == 0:
+                return False, f"Nenhuma despesa encontrada com o ID {id}"
+            return True, None
+    except sqlite3.Error as erro:
+        conexao.rollback()
+        return False, erro
+    finally:
+        conexao.close()
+
+
+def mostrar_unico_item(id: int, *, status_despesas: bool = False):
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+    try:
+        if id == 0:
+            return False, "O ID não pode ser zero"
+        if not status_despesas:
+            cursor.execute(
+                "SELECT id, valor_receita, data, resumo FROM receitas WHERE id = ?",
+                (id,),
+            )
+            resultado = cursor.fetchone()
+            if resultado is None:
+                return False, f"Nenhuma receita encontrada com o ID {id}"
+            return True, resultado
+        else:
+            cursor.execute(
+                "SELECT id, valor_despesa, data, resumo FROM despesas WHERE id = ?",
+                (id,),
+            )
+            resultado = cursor.fetchone()
+            if resultado is None:
+                return False, f"Nenhuma despesa encontrada com o ID {id}"
+            return True, resultado
     except sqlite3.Error as erro:
         return False, erro
     finally:

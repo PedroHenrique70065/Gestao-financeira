@@ -1,7 +1,6 @@
 import sqlite3
 from pathlib import Path
-
-CAMINHO_BANCO = "./data/Banco-de-dados-gestao-dinheiro.db"
+from armazenamento import CAMINHO_BANCO
 
 
 def inicializacao():
