@@ -73,3 +73,12 @@ def continuar_menu(*, status_falha: bool = False, mensagem: str | None = None):
 
 def separa_linha():
     print("-" * 45)
+
+
+def ler_str(mensagem: str) -> str:
+    while True:
+        texto = input(mensagem).strip()
+        if not texto:
+            print("Não aceitamos campo vazio, digite algo.")
+            continue
+        return texto

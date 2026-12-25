@@ -120,26 +120,45 @@ def apagar_dados_tabela(
 
 
 def atualizar_item(
-    id: int, valor: float, resumo: str, *, status_despesas: bool = False
+    id_item: int,
+    valor: float,
+    resumo: str,
+    data: str | None = None,
+    *,
+    status_despesas: bool = False,
 ):
     conexao = sqlite3.connect(CAMINHO_BANCO)
     cursor = conexao.cursor()
     try:
         if not status_despesas:
-            cursor.execute(
-                "UPDATE receitas SET valor_receita = ?, resumo = ? WHERE id = ?",
-                (valor, resumo, id),
-            )
-            conexao.commit()
+            if data is None:
+                cursor.execute(
+                    "UPDATE receitas SET valor_receita = ?, resumo = ? WHERE id = ?",
+                    (valor, resumo, id_item),
+                )
+                conexao.commit()
+            else:
+                cursor.execute(
+                    "UPDATE receitas SET valor_receita = ?, resumo = ?, data = ? WHERE id = ?",
+                    (valor, resumo, data, id_item),
+                )
+                conexao.commit()
             if cursor.rowcount == 0:
-                return False, f"Nenhuma receita encontrada com o ID {id}"
+                return False, f"Nenhuma receita encontrada com o ID {id_item}"
             return True, None
         else:
-            cursor.execute(
-                "UPDATE despesas SET valor_despesa = ?, resumo = ? WHERE id = ?",
-                (valor, resumo, id),
-            )
-            conexao.commit()
+            if data is None:
+                cursor.execute(
+                    "UPDATE despesas SET valor_despesa = ?, resumo = ? WHERE id = ?",
+                    (valor, resumo, id_item),
+                )
+                conexao.commit()
+            else:
+                cursor.execute(
+                    "UPDATE despesas SET valor_despesa = ?, resumo = ?, data = ? WHERE id = ?",
+                    (valor, resumo, data, id_item),
+                )
+                conexao.commit()
             if cursor.rowcount == 0:
                 return False, f"Nenhuma despesa encontrada com o ID {id}"
             return True, None
